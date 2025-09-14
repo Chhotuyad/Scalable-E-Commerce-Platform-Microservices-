@@ -1,0 +1,18 @@
+ <!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Mini Store</title></head>
+<body>
+  <h1>My Store</h1>
+  <button id="getProducts">My Products</button>
+  <pre id="out"></pre>
+  <script>
+    document.getElementById('getProducts').onclick = async () => {
+      const api = "https://<YOUR_API_ID>.execute-api.REGION.amazonaws.com/prod";
+      const res = await fetch(api + '/products');
+      document.getElementById('out').textContent = await res.text();
+    };
+  </script>
+</body>
+</html>
+
+
