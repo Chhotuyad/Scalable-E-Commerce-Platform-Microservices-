@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Products App</title>
+</head>
+<body>
+  <button onclick="loadProducts()">My Products</button>
+  <div id="output"></div>
+
+  <script>
+    const API_BASE = "https://2p8zgk9qi5.execute-api.ap-south-1.amazonaws.com/prod/products";
+
+    // ✅ Store token from Cognito Hosted UI URL (after login)
+    const hash = window.location.hash.substr(1);
+    const params = new URLSearchParams(hash);
+    if (params.get("id_token")) {
+      sessionStorage.setItem("idToken", params.get("id_token"));
+      console.log("✅ Token stored in sessionStorage");
+    }
+
+    async function loadProducts() {
+      const token = sessionStorage.getItem("idToken");
+
+      if (!token) {
+        document.getElementById("output").innerText = "⚠️ Please log in first — no Cognito token found.";
+        return;
+      }
+
+      try {
+        const response = await fetch(API_BASE, {
+          method: "GET",
+          headers: {
+            "Authorization": token,
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("output").innerText = "Error: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
